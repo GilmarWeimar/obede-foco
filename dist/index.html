@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081512">
+  <meta name="description" content="Acompanhe suas sessões de estudo e pausas no seu computador, com processamento local.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Obede Foco — estudo e pausas</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23081512'/%3E%3Cpath d='M8 32s9-14 24-14 24 14 24 14-9 14-24 14S8 32 8 32Z' fill='none' stroke='%235ee6a8' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffb86b'/%3E%3C/svg%3E">
+  <style>
+    :root{--bg:#07110f;--panel:#0c1a17;--panel2:#10231e;--line:#203a33;--text:#f0f7f4;--muted:#8fa9a0;--mint:#5ee6a8;--mint2:#9ff5cc;--amber:#ffb86b;--red:#ff7a76;--shadow:0 24px 80px #0008}
+    *{box-sizing:border-box} [hidden]{display:none!important} html{color-scheme:dark} body{margin:0;min-height:100vh;background:radial-gradient(circle at 82% 0%,#15362c 0,transparent 31rem),var(--bg);color:var(--text);font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background-color .35s ease}body.rest-theme{background:radial-gradient(circle at 82% 0%,#99521c 0,transparent 35rem),#24150b}body.rest-theme .panel{background:linear-gradient(145deg,#291b10ee,#1a120cee);border-color:#704627}body.rest-theme .metric,body.rest-theme .day-button,body.rest-theme .period-row,body.rest-theme .pomo input,body.rest-theme .pomo select{background:#332214;border-color:#704627}body.rest-theme .nav button[aria-selected="true"],body.rest-theme .primary{background:var(--amber);border-color:var(--amber);color:#251408}body.rest-theme .iconbtn{background:#24150bd9}body.rest-theme .status{background:#24150bd9}
+    button,input{font:inherit} button{border:0;cursor:pointer} button:focus-visible,input:focus-visible{outline:3px solid #7cf4bd66;outline-offset:3px}
+    .shell{max-width:1240px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.brand{display:flex;gap:12px;align-items:center;font-weight:750;letter-spacing:-.03em;font-size:1.25rem}.brand svg{width:31px;height:31px}.privacy{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.875rem}.privacy svg{width:16px}
+    main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,.75fr);gap:18px;align-items:start}.panel{background:linear-gradient(145deg,#0e1e1aee,#091612ee);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+    .camera{position:relative;height:clamp(570px,calc(100vh - 150px),750px);overflow:hidden}.camera video,.camera canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.camera canvas{opacity:0;pointer-events:none}.camera::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0002 40%,#020807e8 100%);pointer-events:none}
+    .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:32px;background:radial-gradient(circle at center,#15352b,#091612 64%)}.empty svg{width:68px;color:var(--mint);margin-bottom:18px}.empty h1{font-size:clamp(2rem,4vw,3.6rem);line-height:1;letter-spacing:-.055em;margin:0 0 14px}.empty p{color:var(--muted);max-width:460px;margin:0 auto 24px}.primary{background:var(--mint);color:#052017;font-weight:750;padding:14px 20px;border-radius:14px;box-shadow:0 8px 26px #5ee6a833}.primary:hover{background:var(--mint2)}
+    .live-ui{display:none}.active .empty{display:none}.active .live-ui{display:block}.status{position:absolute;z-index:2;left:24px;top:24px;display:flex;align-items:center;gap:10px;background:#07110fd9;border:1px solid #ffffff18;border-radius:99px;padding:9px 14px;font-weight:700;backdrop-filter:blur(12px)}.dot{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 5px #5ee6a81a}.resting .dot{background:var(--amber);box-shadow:0 0 0 5px #ffb86b1c}.camera-actions{position:absolute;z-index:2;right:24px;top:24px;display:flex;gap:8px}.iconbtn{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#07110fd9;color:var(--text);border:1px solid #ffffff18;backdrop-filter:blur(12px)}.iconbtn:hover{background:#142c25}.iconbtn svg{width:20px}.overlay{position:absolute;z-index:2;left:24px;right:24px;bottom:24px;display:flex;align-items:end;justify-content:space-between;gap:18px}.now-label{color:#bad0c8;font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;font-weight:750}.now-time{font-size:clamp(3rem,7vw,5.4rem);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.06em;font-weight:750}.hint{max-width:260px;color:#bdd0c9;font-size:.9rem;text-align:right}
+    .side{display:flex;flex-direction:column;gap:18px}.summary{padding:24px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.section-head h2{font-size:1rem;margin:0}.date{font-size:.82rem;color:var(--muted)}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{padding:18px;background:var(--panel2);border:1px solid var(--line);border-radius:18px}.metric .label{color:var(--muted);font-size:.84rem}.metric .value{font-size:1.65rem;font-weight:750;letter-spacing:-.04em;margin-top:4px;font-variant-numeric:tabular-nums}.metric.focus .value{color:var(--mint2)}.metric.rest .value{color:var(--amber)}
+    .bar{height:10px;border-radius:99px;background:#182a25;overflow:hidden;margin:22px 0 8px;display:flex}.bar-focus{background:var(--mint);width:0}.bar-rest{background:var(--amber);width:0}.legend{display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem}
+    .controls{padding:24px}.control-row{display:flex;justify-content:space-between;align-items:center;gap:16px}.control-row+.control-row{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}.control-title{font-weight:650}.control-copy{color:var(--muted);font-size:.8rem;margin-top:2px}.range-wrap{display:flex;align-items:center;gap:9px}.range-wrap input{accent-color:var(--mint);width:100px}.range-value{min-width:28px;text-align:right;color:var(--mint2);font-size:.86rem}.secondary{width:100%;margin-top:20px;background:transparent;border:1px solid var(--line);color:var(--text);padding:11px 14px;border-radius:12px}.secondary:hover{background:var(--panel2)}
+    .footnote{text-align:center;color:#678178;font-size:.78rem;padding:18px 0 2px}
+    .nav{display:flex;gap:8px;margin:-8px 0 18px}.nav button{padding:10px 18px;border-radius:12px;background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:650}.nav button[aria-selected="true"]{background:var(--mint);border-color:var(--mint);color:#052017}.history{padding:24px;min-height:540px}.history h1{margin:0;font-size:1.55rem;letter-spacing:-.035em}.history p{color:var(--muted);margin:6px 0 22px}.history-grid{display:grid;grid-template-columns:minmax(220px, .7fr) minmax(0,1.3fr);gap:18px}.history-days,.history-periods{display:flex;flex-direction:column;gap:8px}.day-button,.period-row{width:100%;padding:14px 16px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;color:var(--text);text-align:left}.day-button{display:flex;justify-content:space-between;gap:12px}.day-button[aria-current="date"]{border-color:var(--mint)}.day-button span:last-child,.period-row span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}.period-row{display:flex;justify-content:space-between;gap:12px}.history-summary{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);margin:8px 0 18px}.history-summary strong{color:var(--text)}.history-empty{color:var(--muted);padding:22px;border:1px dashed var(--line);border-radius:14px}.history h2{font-size:1rem;margin:0 0 12px}
+    .pomo{padding:24px}.pomo h2{margin:0 0 8px;font-size:1rem}.pomo p{margin:0 0 16px;color:var(--muted);font-size:.9rem}.pomo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pomo label{display:grid;gap:5px;color:var(--muted);font-size:.86rem}.pomo select,.pomo input{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:10px}.pomo .primary{width:100%;margin-top:16px}.pomo-progress{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.pomo-progress strong{color:var(--mint2)}.pomo-progress small{display:block;color:var(--muted);margin-top:6px}.pomo-note{margin-top:12px!important;font-size:.8rem!important}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#f0f7f4;color:#081512;padding:11px 16px;border-radius:12px;font-weight:650;transition:.25s;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .period-row{align-items:center}.period-details{display:grid;gap:3px}.period-duration{color:var(--muted);font-variant-numeric:tabular-nums}.delete-period{padding:7px 10px;border-radius:9px;background:transparent;color:var(--red);border:1px solid #ff7a7655;font-size:.82rem}.delete-period:hover{background:#ff7a7618}.delete-period:disabled{opacity:.45;cursor:not-allowed}.finish-btn{width:100%;margin-top:14px;background:#ff7a7618;border:1px solid #ff7a7655;color:#ffb7b4;padding:11px 14px;border-radius:12px;font-weight:700}.finish-btn:hover{background:#ff7a7630}
+    .history-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.history-actions button{width:auto;margin:0}.chart{padding:24px}.chart h1{margin:0 0 6px;font-size:1.55rem}.chart p{color:var(--muted);margin:0 0 18px}.chart-row{display:grid;grid-template-columns:110px 1fr 150px;align-items:center;gap:12px;margin:12px 0}.chart-track{height:20px;display:flex;background:var(--panel2);border-radius:7px;overflow:hidden}.chart-study{background:var(--mint)}.chart-rest{background:var(--amber)}.chart-values{font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--muted)}.chart-legend{display:flex;gap:16px;color:var(--muted);font-size:.85rem}.chart-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}.confirm-dialog{width:min(420px,calc(100vw - 32px));border:1px solid var(--line);border-radius:18px;padding:24px;background:var(--panel);color:var(--text);box-shadow:var(--shadow)}.confirm-dialog::backdrop{background:#000a}.confirm-dialog h2{margin:0 0 8px;font-size:1.25rem}.confirm-dialog p{color:var(--muted);margin:0 0 20px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px}.dialog-actions button{padding:10px 15px;border-radius:10px}.dialog-cancel{background:var(--panel2);color:var(--text)}.dialog-confirm{background:var(--mint);color:#052017;font-weight:700}
+    @media(min-width:841px){body.pomo-view .shell{padding-top:14px;padding-bottom:6px}body.pomo-view .top{margin-bottom:12px}body.pomo-view .nav{margin-bottom:10px}body.pomo-view .side{gap:8px}body.pomo-view .camera{height:calc(100dvh - 130px);min-height:480px;max-height:750px}body.pomo-view .pomo,body.pomo-view .summary,body.pomo-view .controls{padding:14px}body.pomo-view .pomo p:first-of-type,body.pomo-view .pomo-note,body.pomo-view .control-copy,body.pomo-view .footnote{display:none}body.pomo-view .pomo-grid{gap:6px}body.pomo-view .pomo label{gap:2px}body.pomo-view .pomo input,body.pomo-view .pomo select{padding:6px}body.pomo-view .pomo .primary{margin-top:9px;padding:9px}body.pomo-view .pomo-progress{margin-top:9px;padding-top:8px}body.pomo-view .pomo h2{margin-bottom:8px}body.pomo-view .section-head{margin-bottom:8px}body.pomo-view .metric{padding:10px}body.pomo-view .metric .value{font-size:1.35rem}body.pomo-view .bar{margin:10px 0 4px}body.pomo-view .control-row+.control-row{margin-top:8px;padding-top:8px}body.pomo-view .secondary,body.pomo-view .finish-btn{margin-top:8px;padding:7px}}
+    @media(max-width:650px){.chart-row{grid-template-columns:1fr;gap:3px}.chart-values{margin-bottom:8px}.history-actions button{flex:1}}
+    @media(max-width:840px){.shell{padding:16px}.privacy span{display:none}main{grid-template-columns:1fr}.camera{height:62vh;min-height:480px}.side{display:grid;grid-template-columns:1fr 1fr}.footnote{grid-column:1/-1}}@media(max-width:600px){.side{display:flex}.camera{height:68vh;min-height:480px;border-radius:20px}.overlay{display:block}.hint{text-align:left;margin-top:12px}.metrics{grid-template-columns:1fr}.top{margin-bottom:16px}.now-time{font-size:3.2rem}.history-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 32s9-14 25-14 25 14 25 14-9 14-25 14S7 32 7 32Z" fill="none" stroke="#5ee6a8" stroke-width="5"/><circle cx="32" cy="32" r="7" fill="#ffb86b"/></svg>Obede Foco</div>
+      <div class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Modo local · conexões externas bloqueadas</span></div>
+    </header>
+    <nav class="nav" aria-label="Telas"><button id="sessionTab" aria-selected="true">Modo livre</button><button id="pomodoroTab" aria-selected="false">Pomodoro</button><button id="historyTab" aria-selected="false">Histórico</button><button id="chartTab" aria-selected="false">Gráfico</button></nav>
+    <main id="sessionView">
+      <section class="panel camera" id="cameraPanel">
+        <video id="video" playsinline muted></video><canvas id="canvas" width="160" height="120"></canvas>
+        <div class="empty">
+          <div><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="15" width="40" height="34" rx="8"/><path d="m48 27 10-6v22l-10-6M23 29h10M28 24v10"/></svg><h1>Seu tempo de estudo.</h1><p>Acompanhe o tempo em frente à câmera e as pausas quando você se afasta. Isso não mede sua atenção ou desempenho. Os dados ficam neste dispositivo.</p><button class="primary" id="startBtn">Iniciar minha sessão</button></div>
+        </div>
+        <div class="live-ui">
+          <div class="status"><span class="dot"></span><span id="statusText">Em sessão de estudo</span></div>
+          <div class="camera-actions"><button class="iconbtn" id="toggleBtn" aria-label="Pausar monitoramento" title="Pausar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5v14M16 5v14"/></svg></button></div>
+          <div class="overlay"><div><div class="now-label" id="timerLabel">Sessão atual</div><div class="now-time" id="sessionTime">00:00:00</div></div><div class="hint" id="signalHint">Presença detectada. Continue no seu ritmo.</div></div>
+        </div>
+      </section>
+      <aside class="side">
+        <section class="panel pomo" id="pomodoroSettings" hidden>
+          <h2>Planeje seus ciclos</h2><p>O cronômetro alterna estudo e pausa. A câmera registra o que aconteceu de fato.</p>
+          <div class="pomo-grid"><label>Bloco de estudo<select id="focusLength"><option value="1">1 min · teste</option><option value="25" selected>25 min</option><option value="40">40 min</option><option value="50">50 min</option></select></label><label>Meta de estudo<input id="studyGoal" type="number" min="1" max="720" step="5" value="120" inputmode="numeric" aria-label="Meta de estudo em minutos"></label><label>Pausa curta<input id="shortBreak" type="number" min="1" max="60" value="5" inputmode="numeric" aria-label="Pausa curta em minutos"></label><label>Pausa longa<input id="longBreak" type="number" min="1" max="60" value="20" inputmode="numeric" aria-label="Pausa longa em minutos"></label></div>
+          <button class="primary" id="startPomodoro">Iniciar Pomodoro</button>
+          <div class="pomo-progress" id="pomoProgress" aria-live="polite">Aguardando início.</div>
+        </section>
+        <section class="panel summary">
+          <div class="section-head"><h2>Resumo de hoje</h2><span class="date" id="dateLabel"></span></div>
+          <div class="metrics"><div class="metric focus"><div class="label">Tempo de estudo</div><div class="value" id="workTime">00:00:00</div></div><div class="metric rest"><div class="label">Tempo de pausa</div><div class="value" id="restTime">00:00:00</div></div></div>
+          <div class="bar" aria-label="Proporção entre tempo de estudo e pausa"><span class="bar-focus" id="workBar"></span><span class="bar-rest" id="restBar"></span></div>
+          <div class="legend"><span id="focusPercent">0% na sessão</span><span id="totalTime">0 min registrados</span></div>
+        </section>
+        <section class="panel controls">
+          <div class="section-head"><h2>Ajustes</h2></div>
+          <div class="control-row"><div><div class="control-title">Ausência até pausa</div><div class="control-copy">Tempo sem rosto na câmera antes de trocar</div></div><div class="range-wrap"><input id="absenceRange" type="range" min="5" max="60" step="5" value="15" aria-label="Segundos sem rosto na câmera"><span class="range-value" id="absenceValue">15s</span></div></div>
+          <div class="control-row"><div><div class="control-title">Sensibilidade facial</div><div class="control-copy">Facilidade para reconhecer seu rosto</div></div><div class="range-wrap"><input id="sensitivityRange" type="range" min="1" max="10" value="6" aria-label="Sensibilidade facial"><span class="range-value" id="sensitivityValue">6</span></div></div>
+          <button class="secondary" id="exportBtn">Exportar resumo (.csv)</button>
+          <button class="secondary" id="resetBtn">Zerar dados de hoje</button>
+          <button class="finish-btn" id="finishBtn" hidden>Finalizar monitoramento e salvar</button>
+        </section>
+        <div class="footnote">Uso pessoal. Presença na câmera não significa concentração; pause quando quiser.</div>
+      </aside>
+    </main>
+    <section class="panel history" id="historyView" hidden>
+      <h1>Histórico de estudo</h1><p>Registros locais salvos também em JSON neste computador.</p>
+      <div class="history-actions"><button class="secondary" id="downloadHistory">Baixar resumo (.csv)</button><button class="secondary" id="downloadJson">Baixar dados (.json)</button><button class="secondary" id="seedDemo">Carregar dados de exemplo</button></div>
+      <div class="history-grid"><div><h2>Dias registrados</h2><div class="history-days" id="historyDays"></div></div><div><h2 id="historyDayTitle">Períodos</h2><div class="history-summary" id="historySummary"></div><div class="history-periods" id="historyPeriods"></div></div></div>
+    </section>
+    <section class="panel chart" id="chartView" hidden><h1>Estudo e pausa por dia</h1><p>Os dados de exemplo aparecem identificados no histórico.</p><div class="chart-legend"><span><i style="background:var(--mint)"></i>Estudo</span><span><i style="background:var(--amber)"></i>Pausa</span></div><div id="chartRows"></div></section>
+  </div>
+  <dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="dialogTitle" aria-describedby="dialogMessage"><h2 id="dialogTitle">Confirmação</h2><p id="dialogMessage"></p><div class="dialog-actions"><button class="dialog-cancel" id="dialogCancel">Cancelar</button><button class="dialog-confirm" id="dialogConfirm">Confirmar</button></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    const $=s=>document.querySelector(s), video=$('#video');
+    const panel=$('#cameraPanel'), state={running:false,paused:false,mode:'work',work:0,rest:0,session:0,lastPresence:Date.now(),lastTick:Date.now(),faceDetector:null,detectorKind:null,detectorStatus:'idle',detecting:false};
+    const pomo={active:false,finished:false,phase:'focus',focusMinutes:25,goalMinutes:120,shortMinutes:5,longMinutes:20,actualStart:0,completedBlocks:0,blockMinutes:25,deadline:0,pausedAt:0};
+    let view='free',modeOwner=null,audioContext,detectionInterval;
+    const dayId=()=>new Date().toLocaleDateString('en-CA'), storageKey=date=>'obede-foco-'+date;
+    let activeDay=dayId(), key=storageKey(activeDay), saved=JSON.parse(localStorage.getItem(key)||'{}'), periods=Array.isArray(saved.periods)?saved.periods:[], selectedDay=activeDay;
+    state.work=saved.work||0;state.rest=saved.rest||0;if(periods.length)periods[periods.length-1].closed=true;
+    const fmt=sec=>{sec=Math.floor(sec);return [Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(v=>String(v).padStart(2,'0')).join(':')};
+    const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)};
+    const dialog=$('#confirmDialog');
+    function askConfirm(title,message){return new Promise(resolve=>{if(dialog.open)dialog.close();$('#dialogTitle').textContent=title;$('#dialogMessage').textContent=message;dialog.showModal();$('#dialogCancel').onclick=()=>dialog.close('cancel');$('#dialogConfirm').onclick=()=>dialog.close('confirm');dialog.onclose=()=>resolve(dialog.returnValue==='confirm')})}
+    let backupQueue=Promise.resolve(),backupReady=false;
+    function backupDay(date,day){if(!backupReady)return;backupQueue=backupQueue.then(()=>fetch('/api/history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date,day})})).then(response=>{if(!response.ok)throw Error('Falha ao salvar JSON')}).catch(error=>{console.error(error);toast('Não foi possível atualizar o arquivo JSON')})}
+    function writeDay(date,day){if(day===null)localStorage.removeItem(storageKey(date));else localStorage.setItem(storageKey(date),JSON.stringify(day));backupDay(date,day)}
+    function allDays(){return Object.keys(localStorage).filter(k=>/^obede-foco-\d{4}-\d{2}-\d{2}$/.test(k)).map(k=>k.slice(11)).sort().reverse()}
+    async function loadBackup(){try{const response=await fetch('/api/history');if(!response.ok)throw Error('Arquivo indisponível');const backup=await response.json(),remote=backup.days||{},deleted=backup.deleted||{};backupReady=true;for(const date of Object.keys(remote)){if(!/^\d{4}-\d{2}-\d{2}$/.test(date))continue;const local=JSON.parse(localStorage.getItem(storageKey(date))||'null');if(!local||(!remote[date].demo&&(remote[date].updatedAt||0)>(local.updatedAt||0)))localStorage.setItem(storageKey(date),JSON.stringify(remote[date]))}for(const date of Object.keys(deleted))if(!(date in remote))localStorage.removeItem(storageKey(date));for(const date of allDays())if(!(date in remote)&&!(date in deleted)||remote[date]?.demo&&!JSON.parse(localStorage.getItem(storageKey(date))||'{}').demo)backupDay(date,JSON.parse(localStorage.getItem(storageKey(date))));saved=JSON.parse(localStorage.getItem(key)||'{}');state.work=saved.work||0;state.rest=saved.rest||0;periods=Array.isArray(saved.periods)?saved.periods:[];if(periods.length)periods[periods.length-1].closed=true;render();renderHistory();renderChart()}catch(error){console.warn('Backup JSON indisponível',error);toast('Histórico salvo apenas no navegador') }}
+    const dayLabel=date=>new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(date+'T12:00:00')).replace('.','');
+    const clock=stamp=>new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit'}).format(new Date(stamp));
+    const studyModeLabel=mode=>mode==='free'?'Modo livre':mode==='pomo'?'Pomodoro':'Modo não registrado';
+    function saveDay(){writeDay(activeDay,{work:state.work,rest:state.rest,periods,updatedAt:Date.now()})}
+    function closePeriod(){if(periods.length)periods[periods.length-1].closed=true;saveDay()}
+    function rollover(){const today=dayId();if(today===activeDay)return;closePeriod();activeDay=today;key=storageKey(today);saved=JSON.parse(localStorage.getItem(key)||'{}');state.work=saved.work||0;state.rest=saved.rest||0;periods=Array.isArray(saved.periods)?saved.periods:[];state.session=0;selectedDay=today;$('#dateLabel').textContent=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short'}).format(new Date()).replace('.','');renderHistory()}
+    function renderHistory(){
+      const dates=allDays();
+      if((state.work+state.rest)>0&&!dates.includes(activeDay))dates.unshift(activeDay);
+      const days=$('#historyDays');days.replaceChildren();
+      if(!dates.length){days.innerHTML='<div class="history-empty">Nenhum estudo registrado ainda.</div>';$('#historyPeriods').replaceChildren();$('#historySummary').replaceChildren();return}
+      if(!dates.includes(selectedDay))selectedDay=dates[0];
+      for(const date of dates){const data=JSON.parse(localStorage.getItem(storageKey(date))||'{}'),btn=document.createElement('button');btn.className='day-button';btn.setAttribute('aria-current',date===selectedDay?'date':'false');const name=document.createElement('span'),total=document.createElement('span');name.textContent=dayLabel(date)+(data.demo?' · exemplo':'');total.textContent=fmt((data.work||0)+(data.rest||0));btn.append(name,total);btn.onclick=()=>{selectedDay=date;renderHistory()};days.append(btn)}
+      const data=JSON.parse(localStorage.getItem(storageKey(selectedDay))||'{}'),items=Array.isArray(data.periods)?data.periods:[];
+      $('#historyDayTitle').textContent='Períodos de '+dayLabel(selectedDay);$('#historySummary').innerHTML='<span>Estudo: <strong>'+fmt(data.work||0)+'</strong></span><span>Pausa: <strong>'+fmt(data.rest||0)+'</strong></span>';
+      const list=$('#historyPeriods');list.replaceChildren();
+      if(!items.length){list.innerHTML='<div class="history-empty">Os totais deste dia foram salvos antes da criação do histórico por períodos.</div>';return}
+      for(let index=items.length-1;index>=0;index--){const item=items[index],row=document.createElement('div'),details=document.createElement('div'),label=document.createElement('span'),time=document.createElement('span'),remove=document.createElement('button');row.className='period-row';details.className='period-details';time.className='period-duration';label.textContent=(item.mode==='work'?'Estudo':'Pausa')+' · '+studyModeLabel(item.studyMode||(data.demo?'free':null))+' · '+clock(item.start)+'–'+clock(item.end);time.textContent=fmt(item.seconds||0);remove.className='delete-period';remove.textContent='Excluir';remove.setAttribute('aria-label','Excluir período de '+(item.mode==='work'?'estudo':'pausa')+' de '+clock(item.start));remove.disabled=selectedDay===activeDay&&state.running;remove.title=remove.disabled?'Finalize o monitoramento antes de excluir registros de hoje':'';remove.onclick=()=>deletePeriod(selectedDay,index);details.append(label,time);row.append(details,remove);list.append(row)}
+    }
+    async function deletePeriod(date,index){
+      if(date===activeDay&&state.running){toast('Finalize o monitoramento antes de excluir');return}
+      const dayKey=storageKey(date),data=JSON.parse(localStorage.getItem(dayKey)||'{}'),items=Array.isArray(data.periods)?data.periods:[],item=items[index];if(!item)return;
+      if(!await askConfirm('Excluir período','Excluir este período de '+(item.mode==='work'?'estudo':'pausa')+'? O tempo será descontado do resumo do dia.'))return;
+      items.splice(index,1);data[item.mode]=Math.max(0,(data[item.mode]||0)-(item.seconds||0));data.periods=items;
+      data.updatedAt=Date.now();if(data.work+data.rest>0||items.length)writeDay(date,data);else writeDay(date,null);
+      if(date===activeDay){state.work=data.work||0;state.rest=data.rest||0;periods=items;render()}
+      renderHistory();renderChart();toast('Período excluído');
+    }
+    function renderChart(){const rows=$('#chartRows');rows.replaceChildren();const dates=allDays();if(!dates.length){rows.innerHTML='<div class="history-empty">Ainda não há dias registrados. Carregue exemplos no Histórico para visualizar o gráfico.</div>';return}const values=dates.map(date=>({date,data:JSON.parse(localStorage.getItem(storageKey(date))||'{}')})),max=Math.max(1,...values.map(x=>(x.data.work||0)+(x.data.rest||0)));for(const {date,data} of values){const row=document.createElement('div'),name=document.createElement('span'),track=document.createElement('div'),study=document.createElement('span'),rest=document.createElement('span'),label=document.createElement('span');row.className='chart-row';name.textContent=date.slice(8,10)+'/'+date.slice(5,7)+(data.demo?' · exemplo':'');track.className='chart-track';study.className='chart-study';rest.className='chart-rest';study.style.width=((data.work||0)/max*100)+'%';rest.style.width=((data.rest||0)/max*100)+'%';track.append(study,rest);label.className='chart-values';label.textContent=fmt(data.work||0)+' / '+fmt(data.rest||0);row.append(name,track,label);rows.append(row)}}
+    function downloadFile(name,contents,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([contents],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+    $('#downloadHistory').onclick=()=>{const lines=['Data,Tipo,Modo,Início,Fim,Segundos,Exemplo'];for(const date of allDays()){const data=JSON.parse(localStorage.getItem(storageKey(date))||'{}');if(!data.periods?.length)lines.push([date,'Resumo diário','Modo não registrado','','',Math.floor((data.work||0)+(data.rest||0)),data.demo?'Sim':'Não'].join(','));else for(const item of data.periods)lines.push([date,item.mode==='work'?'Estudo':'Pausa',studyModeLabel(item.studyMode||(data.demo?'free':null)),clock(item.start),clock(item.end),Math.floor(item.seconds||0),data.demo?'Sim':'Não'].join(','))}downloadFile('obede-foco-historico.csv','\ufeff'+lines.join('\n'),'text/csv;charset=utf-8')};
+    $('#downloadJson').onclick=()=>{const days={};for(const date of allDays())days[date]=JSON.parse(localStorage.getItem(storageKey(date)));downloadFile('obede-foco-historico.json',JSON.stringify({version:1,days},null,2),'application/json')};
+    $('#seedDemo').onclick=async()=>{if(!await askConfirm('Carregar exemplos','Adicionar cinco dias de exemplo ao histórico? Seus registros reais serão preservados.'))return;let count=0;for(let offset=1;offset<=5;offset++){const date=new Date();date.setDate(date.getDate()-offset);const id=date.toLocaleDateString('en-CA');if(localStorage.getItem(storageKey(id)))continue;const start=new Date(id+'T09:00:00').getTime(),work=(35+offset*13)*60,rest=(8+offset*3)*60,studyMode=offset%2?'pomo':'free';const day={work,rest,periods:[{mode:'work',studyMode,start,end:start+work,seconds:work,closed:true},{mode:'rest',studyMode,start:start+work,end:start+work+rest,seconds:rest,closed:true}],demo:true,updatedAt:Date.now()};writeDay(id,day);count++}renderHistory();renderChart();toast(count?count+' dias de exemplo adicionados':'Os dias de exemplo já estão registrados')};
+    function refreshPomodoro(){
+      const selected=Number($('#focusLength').value),suggested={1:1,25:5,40:8,50:10};$('#shortBreak').value=suggested[selected];
+      if(!pomo.active)$('#pomoProgress').textContent='Sugestão: '+selected+' min de estudo + '+suggested[selected]+' min de pausa curta.';
+    }
+    $('#focusLength').onchange=refreshPomodoro;refreshPomodoro();
+    function sound(){try{audioContext ||= new (window.AudioContext||window.webkitAudioContext)();audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=740;gain.gain.setValueAtTime(.12,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.35);osc.connect(gain).connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+.36)}catch(e){}}
+    function updatePomodoro(){
+      if(!pomo.active)return;
+      const remaining=Math.max(0,Math.ceil((pomo.deadline-(pomo.pausedAt||Date.now()))/1000));
+      $('#timerLabel').textContent=pomo.phase==='focus'?'Bloco de estudo · faltam':'Pausa planejada · faltam';$('#sessionTime').textContent=fmt(remaining);
+      $('#pomoProgress').innerHTML='Estudo registrado nesta meta: <strong>'+fmt(Math.max(0,state.work-pomo.actualStart))+' / '+fmt(pomo.goalMinutes*60)+'</strong><small>Bloco '+(pomo.completedBlocks+1)+' · '+(pomo.phase==='focus'?'estudo':'pausa')+' · pausa real hoje: '+fmt(state.rest)+'</small>';
+    }
+    function advancePomodoro(){
+      if(!pomo.active||state.paused||pomo.pausedAt)return;
+      if(state.work-pomo.actualStart>=pomo.goalMinutes*60){finishMonitoring(true);$('#pomoProgress').textContent='Meta de estudo concluída. Confira os tempos reais no resumo.';toast('Meta de estudo concluída');sound();return}
+      if(Date.now()<pomo.deadline){updatePomodoro();return}
+      if(pomo.phase==='focus'){
+        pomo.completedBlocks++;
+        pomo.phase='break';pomo.blockMinutes=pomo.completedBlocks%4===0?pomo.longMinutes:pomo.shortMinutes;pomo.deadline=Date.now()+pomo.blockMinutes*60000;toast('Hora da pausa de '+pomo.blockMinutes+' min');sound();
+      }else{
+        pomo.phase='focus';pomo.blockMinutes=Math.min(pomo.focusMinutes,Math.max(1,Math.ceil(pomo.goalMinutes-(state.work-pomo.actualStart)/60)));pomo.deadline=Date.now()+pomo.blockMinutes*60000;toast('Hora de estudar');sound();
+      }
+      updatePomodoro();
+    }
+    function finishMonitoring(completed=false){
+      if(!state.running)return;
+      closePeriod();state.running=false;state.paused=false;state.detectorStatus='idle';state.lastTick=Date.now();state.session=0;clearInterval(detectionInterval);detectionInterval=null;
+      video.srcObject?.getTracks().forEach(track=>track.stop());video.srcObject=null;
+      if(state.detectorKind==='mediapipe'){try{state.faceDetector?.close()}catch(e){console.warn('Detector já encerrado',e)}}state.faceDetector=null;state.detectorKind=null;
+      pomo.active=false;pomo.finished=completed;pomo.pausedAt=0;modeOwner=null;panel.classList.remove('active');
+      $('#startPomodoro').textContent='Iniciar Pomodoro';$('#toggleBtn').setAttribute('aria-label','Pausar monitoramento');$('#toggleBtn').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5v14M16 5v14"/></svg>';
+      render();renderHistory();
+    }
+    async function showView(next){
+      if((next==='free'||next==='pomo')&&state.running&&modeOwner!==next){if(!await askConfirm('Trocar de modo','O monitoramento atual será encerrado e os tempos serão salvos no histórico. Deseja continuar?'))return;finishMonitoring();toast('Sessão encerrada e salva no histórico')}
+      view=next;const history=view==='history',chart=view==='chart';$('#sessionView').hidden=history||chart;$('#historyView').hidden=!history;$('#chartView').hidden=!chart;$('#pomodoroSettings').hidden=view!=='pomo';document.body.classList.toggle('pomo-view',view==='pomo');
+      $('#sessionTab').setAttribute('aria-selected',String(view==='free'));$('#pomodoroTab').setAttribute('aria-selected',String(view==='pomo'));$('#historyTab').setAttribute('aria-selected',String(history));$('#chartTab').setAttribute('aria-selected',String(chart));
+      if(history)renderHistory();if(chart)renderChart();render();
+    }
+    $('#sessionTab').onclick=()=>showView('free');$('#pomodoroTab').onclick=()=>showView('pomo');$('#historyTab').onclick=()=>showView('history');$('#chartTab').onclick=()=>showView('chart');
+    $('#startPomodoro').onclick=async()=>{
+      const focus=Number($('#focusLength').value),goal=Number($('#studyGoal').value),short=Number($('#shortBreak').value),long=Number($('#longBreak').value);
+      if(![1,25,40,50].includes(focus)||![goal,short,long].every(Number.isFinite)||goal<1||goal>720||short<1||short>60||long<1||long>60){toast('Confira os tempos escolhidos');return}
+      if(pomo.active){if(!await askConfirm('Reiniciar Pomodoro','O período atual será fechado e salvo no histórico. Deseja reiniciar?'))return;closePeriod()}
+      if(!state.running||state.detectorStatus!=='ready'){if(!await start())return}
+      if(state.paused){toast('Retome o monitoramento antes de iniciar');return}
+      Object.assign(pomo,{active:true,finished:false,phase:'focus',focusMinutes:focus,goalMinutes:goal,shortMinutes:short,longMinutes:long,actualStart:state.work,completedBlocks:0,blockMinutes:Math.min(focus,goal),deadline:Date.now()+Math.min(focus,goal)*60000,pausedAt:0});
+      $('#startPomodoro').textContent='Reiniciar Pomodoro';updatePomodoro();toast('Pomodoro iniciado');
+    };
+    $('#dateLabel').textContent=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short'}).format(new Date()).replace('.','');
+    function render(){
+      document.body.classList.toggle('rest-theme',state.running&&!state.paused&&state.mode==='rest');
+      $('#finishBtn').hidden=!state.running;
+      if(pomo.active&&view==='pomo')updatePomodoro();else if(view==='pomo'&&pomo.finished){$('#timerLabel').textContent='Meta de estudo concluída';$('#sessionTime').textContent='00:00:00'}else{$('#timerLabel').textContent='Sessão atual';$('#sessionTime').textContent=fmt(state.session)}$('#workTime').textContent=fmt(state.work);$('#restTime').textContent=fmt(state.rest);
+      const total=state.work+state.rest,p=total?state.work/total*100:0;$('#workBar').style.width=p+'%';$('#restBar').style.width=(100-p)+'%';$('#focusPercent').textContent=Math.round(p)+'% na sessão';$('#totalTime').textContent=Math.floor(total/60)+' min registrados';
+      panel.classList.toggle('resting',state.mode==='rest');$('#statusText').textContent=pomo.finished&&view==='pomo'?'Concluído':state.detectorStatus==='loading'?'Preparando':state.detectorStatus==='error'?'Detecção indisponível':state.paused?'Pausado':state.mode==='work'?'Em sessão de estudo':'Em pausa';
+      const away=(Date.now()-state.lastPresence)/1000,limit=Number($('#absenceRange').value),remaining=Math.max(0,Math.ceil(limit-away));
+      $('#signalHint').textContent=state.detectorStatus==='loading'?'Preparando a detecção facial neste dispositivo…':state.detectorStatus==='error'?'Não foi possível iniciar a detecção facial. Recarregue a página.':state.paused?'O cronômetro está pausado.':state.mode==='rest'?'Rosto ausente. Contando como pausa.':away>1?'Rosto não detectado. Pausa em '+remaining+'s.':'Rosto detectado. Sessão em andamento.';
+    }
+    async function initDetector(){
+      state.detectorStatus='loading';render();
+      try{
+        if('FaceDetector' in window){state.faceDetector=new FaceDetector({fastMode:true,maxDetectedFaces:1});state.detectorKind='native'}
+        else{
+          const visionModule=await import('./vendor/vision_bundle.mjs');
+          const vision=await visionModule.FilesetResolver.forVisionTasks('./vendor/wasm');
+          const options={baseOptions:{modelAssetPath:'./vendor/models/blaze_face_short_range.tflite'},runningMode:'VIDEO',minDetectionConfidence:.35,minSuppressionThreshold:.3};
+          try{options.baseOptions.delegate='GPU';state.faceDetector=await visionModule.FaceDetector.createFromOptions(vision,options)}catch(e){delete options.baseOptions.delegate;state.faceDetector=await visionModule.FaceDetector.createFromOptions(vision,options)}
+          state.detectorKind='mediapipe';
+        }
+        if(!state.running){if(state.detectorKind==='mediapipe')state.faceDetector?.close();state.faceDetector=null;return false}
+        state.detectorStatus='ready';state.lastPresence=Date.now();render();return true;
+      }catch(e){console.error('Falha ao iniciar detector facial',e);state.detectorStatus='error';state.paused=true;render();return false}
+    }
+    async function detect(){
+      if(!state.running||state.paused||state.detectorStatus!=='ready'||state.detecting||video.readyState<2)return;state.detecting=true;
+      try{
+        let present=false;
+        if(state.detectorKind==='native')present=(await state.faceDetector.detect(video)).length>0;
+        else{const result=state.faceDetector.detectForVideo(video,performance.now()),score=result.detections?.[0]?.categories?.[0]?.score||0,threshold=.78-Number($('#sensitivityRange').value)*.045;present=score>=threshold}
+        if(!state.running)return;
+        if(present)state.lastPresence=Date.now();
+        const absent=(Date.now()-state.lastPresence)/1000,next=absent>=Number($('#absenceRange').value)?'rest':'work';
+        if(next!==state.mode){closePeriod();state.mode=next;state.session=0}
+        render();
+      }catch(e){console.error('Falha temporária na detecção',e)}finally{state.detecting=false}
+    }
+    async function start(){
+      if(state.running&&state.detectorStatus==='ready')return true;
+      try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});video.srcObject=stream;await video.play();state.running=true;state.lastPresence=Date.now();panel.classList.add('active');render();if(await initDetector()){modeOwner=view==='pomo'?'pomo':'free';await detect();if(!state.running)return false;toast('Detecção facial ativa');clearInterval(detectionInterval);detectionInterval=setInterval(detect,750);return true}return false}catch(e){toast('Não foi possível acessar a câmera. Verifique a permissão.');return false}
+    }
+    $('#startBtn').onclick=()=>view==='pomo'?$('#startPomodoro').click():start();const finishNow=()=>{finishMonitoring();toast('Monitoramento finalizado e salvo no histórico')};$('#finishBtn').onclick=finishNow;$('#toggleBtn').onclick=()=>{if(state.detectorStatus==='error'){toast('Recarregue a página para tentar novamente');return}state.paused=!state.paused;if(state.paused){closePeriod();if(pomo.active)pomo.pausedAt=Date.now()}else{state.lastPresence=Date.now();if(pomo.active&&pomo.pausedAt){pomo.deadline+=Date.now()-pomo.pausedAt;pomo.pausedAt=0}}state.lastTick=Date.now();$('#toggleBtn').innerHTML=state.paused?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 5 11 7-11 7Z"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5v14M16 5v14"/></svg>';$('#toggleBtn').setAttribute('aria-label',state.paused?'Retomar monitoramento':'Pausar monitoramento');render()};
+    $('#absenceRange').oninput=e=>$('#absenceValue').textContent=e.target.value+'s';$('#sensitivityRange').oninput=e=>$('#sensitivityValue').textContent=e.target.value;
+    $('#resetBtn').onclick=async()=>{if(await askConfirm('Zerar dados de hoje','Excluir os tempos e períodos registrados hoje? Esta ação não pode ser desfeita.')){state.work=state.rest=state.session=0;periods=[];writeDay(activeDay,null);render();renderHistory();renderChart();toast('Dados de hoje zerados')}};
+    $('#exportBtn').onclick=()=>{const csv='Estado,Tempo (segundos),Tempo formatado\\nSessão de estudo,'+Math.floor(state.work)+','+fmt(state.work)+'\\nPausa,'+Math.floor(state.rest)+','+fmt(state.rest)+'\\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='obede-foco-'+new Date().toLocaleDateString('en-CA')+'.csv';a.click();URL.revokeObjectURL(a.href);toast('Resumo exportado')};
+    setInterval(()=>{rollover();const now=Date.now(),delta=Math.min((now-state.lastTick)/1000,2);state.lastTick=now;if(state.running&&!state.paused&&state.detectorStatus==='ready'){const absent=(now-state.lastPresence)/1000;if(absent>=Number($('#absenceRange').value)&&state.mode!=='rest'){closePeriod();state.mode='rest';state.session=0}state[state.mode]+=delta;state.session+=delta;let item=periods[periods.length-1];if(!item||item.mode!==state.mode||item.studyMode!==modeOwner||item.closed){item={mode:state.mode,studyMode:modeOwner,start:now,end:now,seconds:0,closed:false};periods.push(item)}item.end=now;item.seconds+=delta;saveDay();if(!$('#historyView').hidden)renderHistory();if(!$('#chartView').hidden)renderChart()}advancePomodoro();render()},1000);render();loadBackup();
+  </script>
+</body>
+</html>

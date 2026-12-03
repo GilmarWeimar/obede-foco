@@ -1,0 +1,15 @@
+# Dados pessoais gerados pelo aplicativo
+data/history.json
+
+# Configuração da hospedagem anterior
+.openai/
+Iniciar WorkEye.cmd
+
+# Arquivos locais de desenvolvimento
+__pycache__/
+*.py[cod]
+.venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
